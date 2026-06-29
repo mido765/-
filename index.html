@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>هديتي ليكي ❤️</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Tahoma', sans-serif;
+      background: #2c003e;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+      transition: 0.5s;
+      position: relative;
+    }
+    /* خلفية القلوب */
+    .hearts {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none; z-index: -1;
+    }
+    .heart {
+      position: absolute;
+      color: red; font-size: 24px;
+      animation: float 6s infinite;
+    }
+    @keyframes float {
+      0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+
+    .initial-screen {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center; font-size: 28px;
+      background: rgba(26, 0, 31, 0.8);
+      padding: 30px; border-radius: 20px;
+      border: 2px solid #ff69b4;
+      box-shadow: 0 0 25px #ff69b4;
+      width: 90%; max-width: 400px;
+    }
+    .hidden { display: none !important; }
+
+    /* الحاوية الرئيسية */
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+      padding: 20px;
+      width: 100%;
+      max-width: 600px;
+    }
+    .card-section {
+      background: rgba(26, 0, 31, 0.9);
+      border: 2px solid #ff69b4;
+      border-radius: 20px;
+      padding: 30px 25px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 0 25px #ff69b4;
+      text-align: center;
+      backdrop-filter: blur(5px);
+    }
+
+    button {
+      background: #ff69b4; color: #000;
+      border: none; padding: 12px 25px;
+      font-size: 18px; border-radius: 30px;
+      cursor: pointer; font-weight: bold;
+      box-shadow: 0 0 15px #ff69b4;
+      transition: 0.3s;
+    }
+    button:hover { background: #ff8dc7; }
+
+    input[type="password"] {
+      padding: 12px; font-size: 18px;
+      border-radius: 10px; border: 2px solid #ff69b4;
+      background: #1a001f; color: #fff;
+      text-align: center; outline: none;
+    }
+
+    /* شبكة العداد */
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .timer-box {
+      background: #1a001f;
+      border: 2px solid #ff69b4;
+      border-radius: 15px;
+      padding: 15px 10px;
+      box-shadow: 0 0 15px #ff69b4;
+    }
+    .timer-box .value {
+      font-size: 1.8em;
+      font-weight: bold;
+      color: #ff69b4;
+    }
+    .timer-box .label {
+      font-size: 0.8em;
+      opacity: 0.8;
+      margin-top: 5px;
+    }
+
+    /* كروت الأربعة القابلة للقلب */
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+    .flip-card {
+      background: #ff69b4;
+      color: #000;
+      width: 140px; height: 180px;
+      border-radius: 15px;
+      cursor: pointer;
+      font-size: 18px; font-weight: bold;
+      box-shadow: 0 5px 15px rgba(255,105,180,0.5);
+      transition: 0.3s;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .flip-card .front, .flip-card .back {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      text-align: center;
+      backface-visibility: hidden;
+      border-radius: 15px;
+    }
+    .flip-card .front {
+      background: #ff69b4;
+      color: #000;
+    }
+    .flip-card .back {
+      background: #1a001f;
+      color: #fff;
+      border: 2px solid #ff69b4;
+      display: none;
+    }
+    .flip-card.flipped .front { display: none; }
+    .flip-card.flipped .back { display: flex; }
+
+    /* صفحة المفاجأة */
+    .fullscreen-page {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: #2c003e; z-index: 100;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .fullscreen-page .popup-inner {
+      background: #1a001f;
+      border: 2px solid #ff69b4;
+      padding: 30px; border-radius: 20px;
+      box-shadow: 0 0 40px #ff69b4;
+      color: #fff; max-width: 90%;
+      width: 400px; text-align: center;
+    }
+
+    body.logged-in {
+      height: auto; overflow-y: auto;
+      justify-content: flex-start; padding-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- قلوب -->
+  <div class="hearts">
+    <div class="heart" style="left:10%; animation-delay:0s;">❤️</div>
+    <div class="heart" style="left:25%; animation-delay:1.5s;">❤️</div>
+    <div class="heart" style="left:50%; animation-delay:3s;">❤️</div>
+    <div class="heart" style="left:70%; animation-delay:2s;">❤️</div>
+    <div class="heart" style="left:85%; animation-delay:4s;">❤️</div>
+  </div>
+
+  <!-- شاشات البداية -->
+  <div id="loadingScreen" class="initial-screen">جاري التحميل...</div>
+  <div id="waitScreen" class="initial-screen hidden">معلش يا حبيبتي ثواني...</div>
+
+  <!-- كارت كلمة السر -->
+  <div id="loginCard" class="card-section hidden">
+    <h2>جاهزة🤔</h2>
+    <h2>كل اللى هنا هيفضل بينى وبينك طول العمر</h2>
+    <br><br>
+    <input type="password" id="password" placeholder="كلمة السر">
+    <br><br>
+    <h2>الباسورد تاريخ حبنا يوم وقوع القمر5/6/2026 😂</h2>
+    <br><br>
+    <button onclick="checkPassword()">يلا بسرعه افتحي 🥰😂❤️</button>
+  </div>
+
+  <!-- المحتوى الرئيسي -->
+  <div id="mainContent" class="hidden container">
+
+    <!-- بحبك -->
+    <div class="card-section">
+      <h2>بحبك ❤️✨</h2>
+    </div>
+
+    <!-- أول مرة اتقابلنا -->
+    <div class="card-section">
+      <p>❤️6/5/2026 أول مرة اتقابلنا</p>
+    </div>
+
+    <!-- بداية عمري معاكي -->
+    <div class="card-section">
+      <p>❤️ 5/6/2026بداية عمري معاكي</p>
+    </div>
+
+    <!-- العداد بالمربعات -->
+    <div class="card-section">
+      <h2>⏳ عداد حبنا</h2>
+      <div class="timer-grid" id="timerGrid">
+        <div class="timer-box"><div class="value" id="years">0</div><div class="label">سنة</div></div>
+        <div class="timer-box"><div class="value" id="months">0</div><div class="label">شهر</div></div>
+        <div class="timer-box"><div class="value" id="days">0</div><div class="label">يوم</div></div>
+        <div class="timer-box"><div class="value" id="hours">0</div><div class="label">ساعة</div></div>
+        <div class="timer-box"><div class="value" id="minutes">0</div><div class="label">دقيقة</div></div>
+        <div class="timer-box"><div class="value" id="seconds">0</div><div class="label">ثانية</div></div>
+      </div>
+      <p style="margin-top:15px;">❤️ هيفضل شغال طول ما احنا مع بعض</p>
+    </div>
+
+    <!-- دوسي على الكروت (4 كروت قلب) -->
+    <div class="card-section">
+      <h2>دوسي على الكروت 😉❤️</h2>
+      <div class="cards">
+        <div class="flip-card" onclick="flipCard(this)">
+          <div class="front">الكارت الأول</div>
+          <div class="back">محبتش</div>
+        </div>
+        <div class="flip-card" onclick="flipCard(this)">
+          <div class="front">الكارت التاني</div>
+          <div class="back">ولا بحب</div>
+        </div>
+        <div class="flip-card" onclick="flipCard(this)">
+          <div class="front">الكارت الثالث</div>
+          <div class="back">هحب حد تاني</div>
+        </div>
+        <div class="flip-card" onclick="flipCard(this)">
+          <div class="front">الكارت الرابع</div>
+          <div class="back">زي ما حبيتك يا اجمل حاجة حصلت في حياتي ❤️</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ديف إضافي للصور -->
+    <div class="card-section">
+      <h2>📸 ذكرياتنا الجميلة</h2>
+      <img src="./WhatsApp Image 2026-06-29 at 11.57.13 PM.jpeg" alt="صورة حلوة" style="width:100%; max-width:400px; border-radius:20px; border:3px solid #ff69b4; box-shadow:0 0 20px rgba(255,105,180,0.5); margin:15px 0;" >
+
+      <p>كل ما هنعمل ذكريات اكتر هنحطها هنا ان شاء الله بحبك❤️</p>
+    </div>
+
+    <!-- ديف إضافي للأغنية -->
+    <div class="card-section">
+      <h2>🎵 أغنيتنا المفضلة</h2>
+      <p>🎶 "كل ما أقوله بحبك، بسمع قلبي بيرد" 🎶</p>
+    </div>
+
+    <!-- زر المفاجأة -->
+    <div class="card-section">
+      <button onclick="showFinal()">🎁 لسه المفاجآت مخلصتش.. دوسي هنا</button>
+    </div>
+  </div>
+
+  <!-- صفحة المفاجأة الكاملة -->
+  <div id="fullscreenFinal" class="fullscreen-page hidden">
+    <div class="popup-inner">
+      <h2 id="typedText"></h2>
+      <br>
+      <button onclick="closeFullscreen()">إغلاق</button>
+    </div>
+  </div>
+
+  <script>
+    // ========== تسلسل البداية ==========
+    setTimeout(() => {
+      document.getElementById("loadingScreen").classList.add("hidden");
+      document.getElementById("waitScreen").classList.remove("hidden");
+    }, 3000);
+    setTimeout(() => {
+      document.getElementById("waitScreen").classList.add("hidden");
+      document.getElementById("loginCard").classList.remove("hidden");
+    }, 6000);
+
+    // ========== الأصوات ==========
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx, loginAmbient;
+
+    function startLoginSound() {
+      try {
+        audioCtx = new AudioContext();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 220;
+        gain.gain.value = 0.03;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        loginAmbient = { osc, gain };
+      } catch (e) {}
+    }
+    function stopLoginSound() {
+      if (loginAmbient) { loginAmbient.osc.stop(); loginAmbient = null; }
+    }
+    function playSuccessSound() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc1 = audioCtx.createOscillator();
+      const gain1 = audioCtx.createGain();
+      osc1.type = 'sine';
+      osc1.frequency.value = 659.25;
+      gain1.gain.setValueAtTime(0.2, now);
+      gain1.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+      osc1.connect(gain1); gain1.connect(audioCtx.destination);
+      osc1.start(now); osc1.stop(now + 0.3);
+
+      const osc2 = audioCtx.createOscillator();
+      const gain2 = audioCtx.createGain();
+      osc2.type = 'sine';
+      osc2.frequency.value = 783.99;
+      gain2.gain.setValueAtTime(0.2, now + 0.3);
+      gain2.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+      osc2.connect(gain2); gain2.connect(audioCtx.destination);
+      osc2.start(now + 0.3); osc2.stop(now + 0.6);
+    }
+    window.addEventListener('load', () => {
+      document.body.addEventListener('click', function initAudio() {
+        if (!audioCtx) startLoginSound();
+        document.body.removeEventListener('click', initAudio);
+      }, { once: true });
+    });
+
+    // ========== كلمة السر ==========
+    function checkPassword() {
+      const pass = document.getElementById('password').value;
+      if (pass === "5/6/2026") { // غير كلمة السر هنا
+        stopLoginSound();
+        playSuccessSound();
+        document.getElementById('loginCard').classList.add('hidden');
+        document.getElementById('mainContent').classList.remove('hidden');
+        document.body.classList.add('logged-in');
+        startTimer();
+      } else {
+        alert("❌ كلمة السر غير صحيحة!");
+      }
+    }
+
+    // ========== قلب الكارت ==========
+    function flipCard(card) {
+      card.classList.toggle("flipped");
+    }
+
+    // ========== العداد المربعات ==========
+    function startTimer() {
+      const startDate = new Date("2026-06-05"); // غير التاريخ
+      setInterval(() => {
+        const now = new Date();
+        let diff = now - startDate;
+
+        const years = Math.floor(diff / (1000*60*60*24*365));
+        diff -= years * (1000*60*60*24*365);
+        const months = Math.floor(diff / (1000*60*60*24*30));
+        diff -= months * (1000*60*60*24*30);
+        const days = Math.floor(diff / (1000*60*60*24));
+        diff -= days * (1000*60*60*24);
+        const hours = Math.floor(diff / (1000*60*60));
+        diff -= hours * (1000*60*60);
+        const minutes = Math.floor(diff / (1000*60));
+        diff -= minutes * (1000*60);
+        const seconds = Math.floor(diff / 1000);
+
+        document.getElementById('years').textContent = years;
+        document.getElementById('months').textContent = months;
+        document.getElementById('days').textContent = days;
+        document.getElementById('hours').textContent = hours;
+        document.getElementById('minutes').textContent = minutes;
+        document.getElementById('seconds').textContent = seconds;
+      }, 1000);
+    }
+
+    // ========== صفحة المفاجأة ==========
+    function showFinal() {
+      document.getElementById("fullscreenFinal").classList.remove("hidden");
+      const textEl = document.getElementById("typedText");
+      const fullText = "ربنا يخليكى ليا ومايحرمنيش منك ابدا يا روح قلبى ويارب العمر كله مع بعض بحبك يا مجنونه انتى قلبى يا هدير❤️🌍";
+      textEl.textContent = "";
+      let i = 0;
+      function typeWriter() {
+        if (i < fullText.length) {
+          textEl.textContent += fullText.charAt(i);
+          i++;
+          setTimeout(typeWriter, 100);
+        }
+      }
+      typeWriter();
+    }
+    function closeFullscreen() {
+      document.getElementById("fullscreenFinal").classList.add("hidden");
+    }
+  </script>
+</body>
+</html>
